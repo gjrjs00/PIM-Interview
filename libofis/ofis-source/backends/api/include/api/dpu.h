@@ -885,6 +885,33 @@ OFIS_push_xfer(struct dpu_set_t dpu_set,
     size_t length); 
 
 /**
+ * @brief Execute a memory transfer to/from DPU memory (MRAM/Symbol) with partial
+ *        transfer-matrix clearing based on a bitmap.
+ *
+ * Resolves the symbol, snapshots the current rank transfer matrix to a local copy
+ * filtered by the provided bitmap/mode, and then clears ONLY the participating
+ * DPUs (defined by bitmap/mode) from the global rank matrix. This ensures that
+ * transfer configurations set by other concurrent threads remain untouched.
+ *
+ * @param dpu_set the identifier of the DPU set (must be a Rank or DPU)
+ * @param xfer direction of the transfer (DPU_XFER_TO_DPU or DPU_XFER_FROM_DPU)
+ * @param symbol_name the name of the DPU symbol where the transfer starts
+ * @param symbol_offset the byte offset from the base DPU symbol address
+ * @param length the number of bytes to transfer
+ * @param bitmap the bitmap mask indicating which DPUs are involved (for cleanup)
+ * @param mode the mode for interpreting the bitmap (0: IG, 1: DPU)
+ * @return DPU_OK if successful, or DPU_ERR_DRIVER / error code.
+ */
+dpu_error_t
+OFIS_push_xfer_partial(struct dpu_set_t dpu_set,
+    dpu_xfer_t xfer,
+    const char *symbol_name,
+    uint32_t symbol_offset,
+    size_t length,
+    uint64_t bitmap,
+    int mode);
+
+/**
  * @brief Partially clear the local transfer matrix based on the bitmap.
  *
  * This function iterates through the matrix ptr array and sets the pointers
